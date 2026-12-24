@@ -15,3 +15,5 @@ __pycache__/
 backend/src/data
 /backend/data/subsonic/
 /data/subsonic/
+/backend/data/secret_key
+/backend/data/lithium.db*

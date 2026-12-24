@@ -2,8 +2,7 @@
 	import { FileText, FileImage, FileMusic, FileVideo, File, BookOpen } from 'lucide-svelte'
 	import type { Filei } from '$lib/types'
 	import FilePreview from '$lib/components/Filepreview.svelte'
-	import PageHeader from '$lib/components/ui/PageHeader.svelte'
-	import StatusMessage from '$lib/components/ui/StatusMessage.svelte'
+	import { PageHeader, StatusMessage } from '@lithium/ui'
 	import type { PageData } from './$types'
 
 	let { data }: { data: PageData } = $props()

@@ -1,4 +1,5 @@
 packages:
   - 'frontend/*'
+  - 'packages/*'
 allowBuilds:
   esbuild: true

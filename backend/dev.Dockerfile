@@ -10,7 +10,7 @@ ENV PYTHONPATH=/app/src \
 
 WORKDIR /app
 COPY pyproject.toml poetry.lock ./
-RUN poetry install
+RUN poetry install --extras postgres
 
 
 WORKDIR /app/src

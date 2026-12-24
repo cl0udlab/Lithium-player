@@ -2,9 +2,7 @@
 	import { onMount } from 'svelte'
 	import { Upload, Trash2, Check, Film } from 'lucide-svelte'
 	import { apiFetch } from '$lib/api'
-	import Slider from '$lib/components/ui/Slider.svelte'
-	import Spinner from '$lib/components/ui/Spinner.svelte'
-	import Switch from '$lib/components/ui/Switch.svelte'
+	import { Slider, Spinner, Switch } from '@lithium/ui'
 	import {
 		playerSettings,
 		guessMediaType,

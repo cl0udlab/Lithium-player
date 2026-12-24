@@ -2,10 +2,7 @@
 	import { untrack } from 'svelte'
 	import { Search, Tv } from 'lucide-svelte'
 	import { searchBangumi, type BangumiCandidate } from '$lib/video'
-	import Button from '$lib/components/ui/Button.svelte'
-	import Dialog from '$lib/components/ui/Dialog.svelte'
-	import Input from '$lib/components/ui/Input.svelte'
-	import Spinner from '$lib/components/ui/Spinner.svelte'
+	import { Button, Dialog, Input, Spinner } from '@lithium/ui'
 
 	let {
 		open = $bindable(false),

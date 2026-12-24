@@ -6,11 +6,12 @@ from fastapi.security import OAuth2PasswordBearer
 from models import User
 from db import get_db
 from sqlmodel import select
+from .secret import load_secret_key
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
 
-SECRET_KEY = "testkey"
+SECRET_KEY = load_secret_key()
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 60
 REFRESH_TOKEN_EXPIRE_DAYS = 7

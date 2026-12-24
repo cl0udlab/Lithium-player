@@ -1,13 +1,10 @@
 <script lang="ts">
 	import { apiFetch } from '$lib/api'
-	import { toast } from '$lib/stores/toast.svelte'
 	import LibraryToolbar from '$lib/components/ui/LibraryToolbar.svelte'
 	import { getContext } from 'svelte'
 	import { Play, Shuffle } from 'lucide-svelte'
 	import type { MusicTrack, PlayableTrack } from '$lib/types'
-	import Button from '$lib/components/ui/Button.svelte'
-	import PageHeader from '$lib/components/ui/PageHeader.svelte'
-	import StatusMessage from '$lib/components/ui/StatusMessage.svelte'
+	import { Button, PageHeader, StatusMessage, toast } from '@lithium/ui'
 	import TrackList from '$lib/components/ui/TrackList.svelte'
 	import type { PageData } from './$types'
 

@@ -1,9 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte'
 	import { ChevronLeft, ChevronRight } from 'lucide-svelte'
-	import Button from '$lib/components/ui/Button.svelte'
-	import Spinner from '$lib/components/ui/Spinner.svelte'
-	import StatusMessage from '$lib/components/ui/StatusMessage.svelte'
+	import { Button, Spinner, StatusMessage } from '@lithium/ui'
 
 	let { file }: { file: File } = $props()
 

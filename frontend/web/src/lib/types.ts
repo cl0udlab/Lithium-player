@@ -46,5 +46,3 @@ export interface Filei {
 	filepath: string
 	file_format: string
 }
-
-export type IconComponent = typeof import('lucide-svelte').Music

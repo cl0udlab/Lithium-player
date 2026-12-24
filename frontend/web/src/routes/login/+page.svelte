@@ -3,9 +3,7 @@
 	import { User, Lock, CircleAlert } from 'lucide-svelte'
 	import Cookies from 'js-cookie'
 	import { APIUrl } from '$lib/api'
-	import Button from '$lib/components/ui/Button.svelte'
-	import Input from '$lib/components/ui/Input.svelte'
-	import Spinner from '$lib/components/ui/Spinner.svelte'
+	import { Button, Input, Spinner } from '@lithium/ui'
 
 	interface LoginResponse {
 		access_token: string

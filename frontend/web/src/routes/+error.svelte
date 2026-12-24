@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state'
-	import Button from '$lib/components/ui/Button.svelte'
+	import { Button } from '@lithium/ui'
 </script>
 
 <div class="grid min-h-screen place-content-center px-4 text-center">

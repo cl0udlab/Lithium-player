@@ -3,7 +3,6 @@
 	import { goto, invalidateAll } from '$app/navigation'
 	import { Tv, Play, RefreshCw, Search, Trash2 } from 'lucide-svelte'
 	import { coverUrl } from '$lib/api'
-	import { toast } from '$lib/stores/toast.svelte'
 	import {
 		deleteAnime,
 		deleteVideo,
@@ -12,10 +11,8 @@
 		type BangumiCandidate
 	} from '$lib/video'
 	import type { Video } from '$lib/types'
-	import ActionMenu from '$lib/components/ui/ActionMenu.svelte'
+	import { ActionMenu, Button, ConfirmDialog, toast } from '@lithium/ui'
 	import BangumiMatchDialog from '$lib/components/BangumiMatchDialog.svelte'
-	import Button from '$lib/components/ui/Button.svelte'
-	import ConfirmDialog from '$lib/components/ui/ConfirmDialog.svelte'
 	import type { PageData } from './$types'
 
 	let { data }: { data: PageData } = $props()

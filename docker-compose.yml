@@ -1,18 +1,4 @@
 services:
-  postgres:
-    image: postgres:17
-    container_name: lithium-db
-    environment:
-      POSTGRES_DB: lithium
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-    ports:
-      - "5432:5432"
-    networks:
-      - lithium-network
-
   backend:
     image: phillychi3/lithium-player-backend:latest
     container_name: lithium-backend
@@ -21,11 +7,9 @@ services:
     ports:
       - "8000:8000"
     environment:
-      SQLIP: postgres
+      APP_URL: ""
     networks:
       - lithium-network
-    depends_on:
-      - postgres
 
   frontend:
     image: phillychi3/lithium-player-frontend:latest
@@ -53,7 +37,6 @@ services:
       - frontend
 
 volumes:
-  postgres_data:
   backend:
 
 networks:

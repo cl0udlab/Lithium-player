@@ -1,0 +1,92 @@
+name: Backend
+
+on:
+  push:
+    paths:
+      - 'backend/**'
+      - 'install/raspberry/**'
+      - '.github/workflows/backend.yaml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'backend/**'
+      - 'install/raspberry/**'
+      - '.github/workflows/backend.yaml'
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: lithium
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d lithium"
+          --health-interval 5s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pipx install poetry==2.5.1
+      - name: Install
+        working-directory: backend
+        run: poetry install --extras postgres
+      - name: Test
+        working-directory: backend
+        env:
+          TEST_POSTGRES_URL: postgresql://postgres:postgres@localhost:5432/lithium
+        run: poetry run pytest tests -v
+
+  # 在真的 ARM64 機器與 systemd 上跑一遍部署腳本
+  raspberry:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lint
+        run: shellcheck -S warning install/raspberry/install.sh
+      - name: Install
+        run: |
+          sudo mkdir -p /srv/music
+          sudo bash install/raspberry/install.sh --media /srv/music --port 8123 </dev/null
+          curl -fsS http://127.0.0.1:8123/ping
+      - name: Management commands
+        run: |
+          echo password | sudo lithium-manage create-admin boss
+          sudo lithium-manage has-admin
+          sudo -u lithium test ! -w /srv/music
+      - name: Update keeps data and settings
+        run: |
+          before=$(sudo sha256sum /var/lib/lithium/data/secret_key)
+          sudo bash install/raspberry/install.sh </dev/null
+          curl -fsS http://127.0.0.1:8123/ping
+          sudo lithium-manage has-admin
+          test "$before" = "$(sudo sha256sum /var/lib/lithium/data/secret_key)"
+          sudo sh -c 'ls /var/lib/lithium/backups/lithium-*.db'
+          grep -q '^RequiresMountsFor=/srv/music$' /etc/systemd/system/lithium.service
+      - name: Broken update rolls back
+        run: |
+          before=$(readlink -f /opt/lithium/current)
+          echo 'raise RuntimeError("broken")' >> backend/src/main.py
+          if sudo bash install/raspberry/install.sh </dev/null; then exit 1; fi
+          test "$before" = "$(readlink -f /opt/lithium/current)"
+          for _ in $(seq 30); do curl -fsS http://127.0.0.1:8123/ping && exit; sleep 1; done
+          exit 1
+      - name: Uninstall keeps data
+        run: |
+          sudo bash install/raspberry/install.sh --uninstall
+          sudo test -f /var/lib/lithium/data/lithium.db
+          test ! -e /opt/lithium
+      - name: Service log
+        if: failure()
+        run: sudo journalctl -u lithium --no-pager | tail -100

@@ -5,10 +5,7 @@
 	import { playerliststat } from '$lib/stores/playerlist'
 	import { fetchAlbumTracks, platformLabel } from '$lib/utils/library'
 	import type { MusicTrack, PlayableTrack, StreamTrack, Video } from '$lib/types'
-	import Button from '$lib/components/ui/Button.svelte'
-	import MediaCard from '$lib/components/ui/MediaCard.svelte'
-	import Shelf from '$lib/components/ui/Shelf.svelte'
-	import StatusMessage from '$lib/components/ui/StatusMessage.svelte'
+	import { Button, MediaCard, Shelf, StatusMessage } from '@lithium/ui'
 	import type { PageData } from './$types'
 
 	let { data }: { data: PageData } = $props()

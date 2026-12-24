@@ -1,13 +1,17 @@
 {
   "name": "lithium-player",
   "private": true,
-  "workspaces": [
-    "frontend/*"
-  ],
   "scripts": {
     "dev:web": "pnpm --filter web dev",
-    "dev:desktop": "pnpm --filter desktop electron-dev",
+    "dev:desktop": "pnpm --filter desktop tauri:dev",
     "build:web": "pnpm --filter web build",
-    "build:desktop": "pnpm --filter desktop electron-build"
+    "build:desktop": "pnpm --filter desktop tauri:build",
+    "check": "pnpm -r check",
+    "test:desktop": "pnpm --filter desktop test && cargo test --manifest-path frontend/desktop/src-tauri/Cargo.toml --workspace"
+  },
+  "devDependencies": {
+    "prettier": "^3.9.10",
+    "prettier-plugin-svelte": "^3.5.2",
+    "prettier-plugin-tailwindcss": "^0.8.1"
   }
 }

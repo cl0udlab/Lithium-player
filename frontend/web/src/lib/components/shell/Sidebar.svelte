@@ -11,7 +11,7 @@
 		Settings,
 		PanelLeft
 	} from 'lucide-svelte'
-	import Tooltip from '$lib/components/ui/Tooltip.svelte'
+	import { Tooltip } from '@lithium/ui'
 
 	let { expanded, onToggle }: { expanded: boolean; onToggle: () => void } = $props()
 

@@ -1,6 +1,6 @@
 from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy import func, literal, union_all
+from sqlalchemy import bindparam, func, literal, union_all
 from sqlmodel import Session, select, or_
 from db import get_db
 from models import MusicTrack, StreamTrack, Album, SubsonicSong
@@ -35,8 +35,12 @@ def tracks(session: SessionDep, page: int = Query(1, ge=1),
         stmt = stmt.where(or_(collection.c.title.ilike(term), collection.c.artist.ilike(term),
                               collection.c.album.ilike(term)))
     if cached:
-        urls = session.exec(select(StreamTrack.url).where(StreamTrack.url.startswith("subsonic://"))).all()
-        stmt = stmt.where(collection.c.url.in_([url for url in urls if subsonic.cache_path(url).exists()]))
+        rows = session.exec(select(StreamTrack.id, StreamTrack.url).where(
+            StreamTrack.url.startswith("subsonic://"))).all()
+        ids = [track_id for track_id, url in rows if subsonic.cache_path(url).exists()]
+        # 整數直接寫進 SQL, 不受 SQLite 參數數量的上限影響
+        stmt = stmt.where(collection.c.kind == "stream", collection.c.id.in_(
+            bindparam("cached_ids", ids, expanding=True, literal_execute=True)))
     total = session.exec(select(func.count()).select_from(stmt.subquery())).one()
     rows = session.execute(stmt.order_by(collection.c.title, collection.c.kind, collection.c.id)
                            .offset((page - 1) * size).limit(size)).mappings().all()

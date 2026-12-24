@@ -1,10 +1,7 @@
 <script lang="ts">
 	import { APIUrl } from '$lib/api'
-	import Dialog from '$lib/components/ui/Dialog.svelte'
-	import Button from '$lib/components/ui/Button.svelte'
+	import { Button, Dialog, Spinner, StatusMessage } from '@lithium/ui'
 	import EbookReader from '$lib/components/EbookReader.svelte'
-	import Spinner from '$lib/components/ui/Spinner.svelte'
-	import StatusMessage from '$lib/components/ui/StatusMessage.svelte'
 	import type { Filei } from '$lib/types'
 
 	let { file = $bindable() }: { file: (Filei & { name?: string }) | null } = $props()

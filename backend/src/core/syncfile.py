@@ -547,10 +547,13 @@ def remove_missing_music(dir_path: Path) -> int:
     for path, _, _ in missing:
         logger.info(f"檔案已不存在, 從媒體庫移除: {path}")
     try:
-        for model in (PlayHistory, PlaylistTrack, UserLikes, UserDislikes):
-            db.exec(delete(model).where(model.track_id.in_(track_ids)))
-        db.exec(delete(MusicTrackFile).where(MusicTrackFile.track_id.in_(track_ids)))
-        db.exec(delete(MusicTrack).where(MusicTrack.id.in_(track_ids)))
+        # SQLite 一次最多 32766 個參數
+        for start in range(0, len(track_ids), 10000):
+            chunk = track_ids[start : start + 10000]
+            for model in (PlayHistory, PlaylistTrack, UserLikes, UserDislikes):
+                db.exec(delete(model).where(model.track_id.in_(chunk)))
+            db.exec(delete(MusicTrackFile).where(MusicTrackFile.track_id.in_(chunk)))
+            db.exec(delete(MusicTrack).where(MusicTrack.id.in_(chunk)))
         db.commit()
         for album_id in album_ids:
             album = sync_album_data(album_id, db)

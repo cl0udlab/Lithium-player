@@ -2,13 +2,7 @@
 	import SubsonicSettings from '$lib/components/SubsonicSettings.svelte'
 	import { Folder, File, FolderSearch, ChevronRight, HardDrive, ScanLine, FileSearch } from 'lucide-svelte'
 	import { APIUrl } from '$lib/api'
-	import { toast } from '$lib/stores/toast.svelte'
-	import Button from '$lib/components/ui/Button.svelte'
-	import Dialog from '$lib/components/ui/Dialog.svelte'
-	import Input from '$lib/components/ui/Input.svelte'
-	import PageHeader from '$lib/components/ui/PageHeader.svelte'
-	import Spinner from '$lib/components/ui/Spinner.svelte'
-	import Tabs from '$lib/components/ui/Tabs.svelte'
+	import { Button, Dialog, Input, PageHeader, Spinner, Tabs, toast } from '@lithium/ui'
 
 	interface DirectoryContent {
 		files: string[]

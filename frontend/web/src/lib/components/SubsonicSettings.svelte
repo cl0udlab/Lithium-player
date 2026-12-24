@@ -1,9 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte'
 	import { apiFetch } from '$lib/api'
-	import { toast } from '$lib/stores/toast.svelte'
-	import Button from '$lib/components/ui/Button.svelte'
-	import Input from '$lib/components/ui/Input.svelte'
+	import { Button, Input, toast } from '@lithium/ui'
 	let url = $state(''),
 		username = $state(''),
 		password = $state('')

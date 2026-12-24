@@ -1,0 +1,9 @@
+**/node_modules
+**/.svelte-kit
+**/build
+**/dist
+**/target
+**/.env
+**/.git
+backend
+frontend/desktop

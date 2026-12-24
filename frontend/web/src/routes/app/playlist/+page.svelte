@@ -2,13 +2,7 @@
 	import { goto } from '$app/navigation'
 	import { Plus, ListMusic } from 'lucide-svelte'
 	import { apiFetch } from '$lib/api'
-	import { toast } from '$lib/stores/toast.svelte'
-	import Button from '$lib/components/ui/Button.svelte'
-	import Dialog from '$lib/components/ui/Dialog.svelte'
-	import Input from '$lib/components/ui/Input.svelte'
-	import MediaCard from '$lib/components/ui/MediaCard.svelte'
-	import PageHeader from '$lib/components/ui/PageHeader.svelte'
-	import StatusMessage from '$lib/components/ui/StatusMessage.svelte'
+	import { Button, Dialog, Input, MediaCard, PageHeader, StatusMessage, toast } from '@lithium/ui'
 	import type { PageData } from './$types'
 
 	let { data }: { data: PageData } = $props()

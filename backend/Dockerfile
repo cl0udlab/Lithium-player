@@ -10,7 +10,7 @@ WORKDIR /app
 COPY pyproject.toml poetry.lock ./
 
 RUN poetry config virtualenvs.create true \
-    && poetry install && rm -rf $POETRY_CACHE_DIR
+    && poetry install --only main --extras postgres && rm -rf $POETRY_CACHE_DIR
 
 FROM python:3.12-slim-bookworm as runtime
 

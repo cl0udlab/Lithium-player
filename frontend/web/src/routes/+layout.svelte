@@ -1,6 +1,6 @@
 <script lang="ts">
 	import '../app.css'
-	import Toaster from '$lib/components/ui/Toaster.svelte'
+	import { Toaster } from '@lithium/ui'
 
 	let { children } = $props()
 </script>

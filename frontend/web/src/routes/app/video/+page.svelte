@@ -3,16 +3,10 @@
 	import { invalidateAll } from '$app/navigation'
 	import { Clapperboard, RefreshCw, Search, Trash2 } from 'lucide-svelte'
 	import { coverUrl } from '$lib/api'
-	import { formatDuration } from '$lib/utils/library'
-	import { toast } from '$lib/stores/toast.svelte'
 	import { deleteVideo, refreshVideo, type BangumiCandidate } from '$lib/video'
 	import type { Video } from '$lib/types'
-	import ActionMenu from '$lib/components/ui/ActionMenu.svelte'
+	import { ActionMenu, ConfirmDialog, MediaCard, PageHeader, StatusMessage, formatDuration, toast } from '@lithium/ui'
 	import BangumiMatchDialog from '$lib/components/BangumiMatchDialog.svelte'
-	import ConfirmDialog from '$lib/components/ui/ConfirmDialog.svelte'
-	import MediaCard from '$lib/components/ui/MediaCard.svelte'
-	import PageHeader from '$lib/components/ui/PageHeader.svelte'
-	import StatusMessage from '$lib/components/ui/StatusMessage.svelte'
 	import type { PageData } from './$types'
 
 	let { data }: { data: PageData } = $props()

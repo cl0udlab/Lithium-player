@@ -2,9 +2,8 @@
 	import { getContext } from 'svelte'
 	import { Play, Shuffle, Disc3 } from 'lucide-svelte'
 	import { coverUrl } from '$lib/api'
-	import { formatDuration } from '$lib/utils/library'
 	import type { MusicTrack, PlayableTrack } from '$lib/types'
-	import Button from '$lib/components/ui/Button.svelte'
+	import { Button, formatDuration } from '@lithium/ui'
 	import TrackList from '$lib/components/ui/TrackList.svelte'
 	import type { PageData } from './$types'
 

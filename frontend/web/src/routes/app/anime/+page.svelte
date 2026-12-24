@@ -1,9 +1,7 @@
 <script lang="ts">
 	import { Tv } from 'lucide-svelte'
 	import { coverUrl } from '$lib/api'
-	import MediaCard from '$lib/components/ui/MediaCard.svelte'
-	import PageHeader from '$lib/components/ui/PageHeader.svelte'
-	import StatusMessage from '$lib/components/ui/StatusMessage.svelte'
+	import { MediaCard, PageHeader, StatusMessage } from '@lithium/ui'
 	import type { PageData } from './$types'
 
 	let { data }: { data: PageData } = $props()

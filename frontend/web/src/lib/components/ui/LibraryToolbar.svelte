@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { goto } from '$app/navigation'
-	import Button from './Button.svelte'
-	import Input from './Input.svelte'
+	import { Button, Input } from '@lithium/ui'
 	let {
 		path,
 		total,

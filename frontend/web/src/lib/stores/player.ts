@@ -3,7 +3,7 @@ import type { PlayableTrack, Video } from '$lib/types'
 import { isStreamTrack, trackKey } from '$lib/types'
 import { playerliststat } from '$lib/stores/playerlist'
 import { APIUrl, apiFetch } from '$lib/api'
-import { toast } from '$lib/stores/toast.svelte'
+import { toast } from '@lithium/ui'
 
 interface PlayerState {
 	type: 'video' | 'audio' | null

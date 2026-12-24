@@ -38,6 +38,10 @@ def disconnect():
     return {"message": "已中斷連結；曲目、播放清單與快取仍保留"}
 
 
+def album_key(song: dict) -> str:
+    return str(song.get("albumId") or f"{song.get('album', '')}:{song.get('artist', '')}")
+
+
 @subsonic_router.post("/sync", dependencies=[Depends(is_admin)])
 def sync(session: SessionDep):
     connection = subsonic.load_connection()
@@ -49,47 +53,55 @@ def sync(session: SessionDep):
             select(StreamTrack).where(StreamTrack.url.startswith("subsonic://"))).all()}
         metadata = {item.track_id: item for item in session.exec(select(SubsonicSong)).all()}
         albums = {(item.source, item.remote_album_id): item.album_id for item in metadata.values()}
+        known = {album.id: album for album in session.exec(select(Album)).all()}
+        # 一次寫入整批再取編號。每首都 flush 會讓資料庫鎖住很久, 其他寫入會等到逾時
+        tracks = []
         for song in songs:
             url = subsonic.song_url(connection, song["id"])
-            track = existing.get(url) or StreamTrack(
-                url=url, title="", artist="", duration=0, platform=StreamPlatform.UNKNOWN)
+            track = existing.get(url)
+            if track is None:
+                track = existing[url] = StreamTrack(
+                    url=url, title="", artist="", duration=0, platform=StreamPlatform.UNKNOWN)
+                session.add(track)
             track.title = song.get("title") or str(song["id"])
             track.artist = song.get("artist") or "Unknown Artist"
             track.duration = int(song.get("duration") or 0)
-            session.add(track)
-            session.flush()
-            album_key = str(song.get("albumId") or f"{song.get('album', '')}:{song.get('artist', '')}")
-            key = (connection.identity, album_key)
-            album = session.get(Album, albums[key]) if albums.get(key) else None
+            if song.get("coverArt"):
+                track.cover_art = f"/subsonic/art/{connection.identity}?id={quote(str(song['coverArt']), safe='')}"
+            tracks.append(track)
+        targets = {key: known[album_id] for key, album_id in albums.items() if album_id in known}
+        for song, track in zip(songs, tracks):
+            key = (connection.identity, album_key(song))
+            album = targets.get(key)
             if album is None:
-                album = Album(title=song.get("album") or "未分類專輯",
-                              album_artist=song.get("albumArtist") or track.artist)
+                album = targets[key] = Album(title=song.get("album") or "未分類專輯",
+                                             album_artist=song.get("albumArtist") or track.artist)
                 session.add(album)
-                session.flush()
-                albums[key] = album.id
-            item = metadata.get(track.id) or SubsonicSong(
-                track_id=track.id, source=connection.identity, remote_album_id=album_key)
-            item.album_id = album.id
-            item.album = song.get("album") or album.title
-            item.track_number = int(song.get("track") or 0)
-            item.disc_number = int(song.get("discNumber") or 0)
-            album.title = item.album
+            album.title = song.get("album") or album.title
             album.album_artist = song.get("albumArtist") or album.album_artist
             album.genre = song.get("genre") or album.genre
             album.release_date = str(song["year"]) if song.get("year") else album.release_date
             if song.get("coverArt"):
-                track.cover_art = f"/subsonic/art/{connection.identity}?id={quote(str(song['coverArt']), safe='')}"
                 album.cover_art = track.cover_art
-            session.add(item)
-            session.add(album)
-            session.add(track)
-        for album_id in set(albums.values()):
-            if album_id:
-                album = session.get(Album, album_id)
-                album.total_tracks = len(session.exec(select(SubsonicSong).where(SubsonicSong.album_id == album_id)).all())
-                album.total_tracks += session.exec(select(func.count()).select_from(MusicTrack)
-                                                   .where(MusicTrack.album_id == album_id)).one()
-                session.add(album)
+        session.flush()
+        for song, track in zip(songs, tracks):
+            key = album_key(song)
+            album = targets[(connection.identity, key)]
+            item = metadata.get(track.id)
+            if item is None:
+                item = metadata[track.id] = SubsonicSong(
+                    track_id=track.id, source=connection.identity, remote_album_id=key)
+                session.add(item)
+            item.album_id = album.id
+            item.album = song.get("album") or album.title
+            item.track_number = int(song.get("track") or 0)
+            item.disc_number = int(song.get("discNumber") or 0)
+        session.flush()
+        remote, local = (
+            dict(session.exec(select(model.album_id, func.count()).group_by(model.album_id)).all())
+            for model in (SubsonicSong, MusicTrack))
+        for album in targets.values():
+            album.total_tracks = remote.get(album.id, 0) + local.get(album.id, 0)
         session.commit()
     except subsonic.SubsonicError as exc:
         session.rollback()

@@ -15,7 +15,7 @@ python-jose = {extras = ["cryptography"], version = "^3.3.0"}
 passlib = "^1.7.4"
 av = "^13.1.0"
 tinytag = "^2.0.0"
-psycopg2 = "^2.9.10"
+psycopg2 = {version = "^2.9.10", optional = true}
 requests = "^2.32.3"
 bcrypt = "^4.2.1"
 pillow = "^11.0.0"
@@ -25,6 +25,13 @@ colorlog = "^6.9.0"
 pypdf2 = "^3.0.1"
 python-dotenv = "^1.0.1"
 yt-dlp = {version = "^2026.10.26", extras = ["default"]}
+
+[tool.poetry.group.dev.dependencies]
+pytest = "^8.3"
+httpx = "^0.28"
+
+[tool.poetry.extras]
+postgres = ["psycopg2"]
 
 
 [build-system]

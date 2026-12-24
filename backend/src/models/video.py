@@ -1,9 +1,13 @@
 from typing import Optional
-from sqlmodel import Field, Relationship, ARRAY, Column, String
+from sqlmodel import Field, Relationship, ARRAY, JSON, Column, String
 from enum import Enum
 
 from .user import PlayHistory
 from .common import BaseModel, BasicFileModel
+
+
+# SQLite 沒有陣列型別, 改存成 JSON
+StringList = ARRAY(String).with_variant(JSON(), "sqlite")
 
 
 class VideoCodec(str, Enum):
@@ -80,8 +84,8 @@ class Video(BaseModel, table=True):
     duration: int
     file: Optional[VideoFile] = Relationship(back_populates="video")
     description: Optional[str] = Field(default=None)
-    subtitles: list[str] = Field(sa_column=Column(ARRAY(String)))
-    audio_tracks: list[str] = Field(sa_column=Column(ARRAY(String)))
+    subtitles: list[str] = Field(sa_column=Column(StringList))
+    audio_tracks: list[str] = Field(sa_column=Column(StringList))
     thumbnail: Optional[str] = Field(default=None)
 
     series_id: Optional[int] = Field(default=None, foreign_key="animeseries.id")

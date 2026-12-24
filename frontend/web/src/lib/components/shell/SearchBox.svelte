@@ -4,7 +4,7 @@
 	import { Combobox } from 'melt/builders'
 	import { Search, Music, Radio, Disc3, Clapperboard } from 'lucide-svelte'
 	import { apiFetch } from '$lib/api'
-	import Spinner from '$lib/components/ui/Spinner.svelte'
+	import { Spinner } from '@lithium/ui'
 	import type { MusicTrack, PlayableTrack, StreamTrack } from '$lib/types'
 
 	type Kind = 'music' | 'stream' | 'album' | 'video'
