@@ -125,7 +125,7 @@ need=$((web ? 3000 : 1500))
 ((free >= need)) || die "/opt 至少要有 $need MB 空間，目前剩 $free MB"
 if ((web)); then
 	memory=$(awk '/^(MemAvailable|SwapFree):/ { sum += $2 } END { print int(sum / 1024) }' /proc/meminfo)
-	((memory >= 1500)) || warn "可用的記憶體加 swap 只有 $memory MB，建置網頁版可能失敗。失敗時請先加大 swap"
+	((memory >= 1000)) || warn "可用的記憶體加 swap 只有 $memory MB，建置網頁版可能失敗。失敗時請先加大 swap"
 fi
 
 
@@ -203,10 +203,11 @@ if ((web)); then
 		unset XDG_DATA_HOME XDG_CACHE_HOME XDG_STATE_HOME XDG_CONFIG_HOME
 		export HOME=$build/home PATH=$node/bin:$PATH CI=true
 
+		# Node 預設的記憶體上限跟著實體記憶體走，小台的機器會太低，加 swap 也沒用，所以直接指定
 		{ [[ $(pnpm --version 2>/dev/null) == "$PNPM_VERSION" ]] ||
 			npm install -g --prefix "$node" --no-fund --no-audit "pnpm@$PNPM_VERSION"; } &&
 			pnpm install --frozen-lockfile --filter web... --reporter=append-only &&
-			pnpm --filter web build &&
+			NODE_OPTIONS=--max-old-space-size=1024 pnpm --filter web build &&
 			pnpm --filter web deploy --prod --legacy "$build/deploy"
 	) >"$new/web-build.log" 2>&1 || {
 		tail -n 40 "$new/web-build.log" >&2
