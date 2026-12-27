@@ -39,7 +39,7 @@ docker compose -f docker-compose.yml -f docker-compose.postgres.yml up -d
 
 也可以用 `DATABASE_URL` 指定任何一個資料庫。原本的 `SQLIP` 仍然有效，代表使用該主機上的 PostgreSQL。
 
-### Raspberry Pi 部署 (只有後端)
+### Raspberry Pi 部署
 
 需要 64 位元的 Raspberry Pi OS (Bookworm 以後)。後端會裝成 systemd 服務，不需要 Docker 或 PostgreSQL：
 
@@ -48,6 +48,14 @@ git clone https://github.com/cl0udlab/Lithium-player
 cd Lithium-player
 sudo bash install/raspberry/install.sh --media /mnt/music # 換成自己的音樂目錄
 ```
+
+要一併安裝網頁版就加上 `--web`，裝好後開啟 `http://樹莓派的IP:3000`：
+
+```sh
+sudo bash install/raspberry/install.sh --media /mnt/music --web
+```
+
+
 
 更新時 `git pull` 後再執行一次即可，設定會沿用，資料庫會先備份，新版無法啟動時會自動換回舊版。其他選項請看 `--help`。
 
@@ -110,13 +118,13 @@ pnpm dev:desktop
 
 ## 專案結構
 
-| 路徑 | 內容 |
-| --- | --- |
-| `backend` | FastAPI 後端 |
-| `frontend/web` | 網頁版 (SvelteKit) |
-| `frontend/desktop` | 桌面版 (Tauri + Svelte) |
+| 路徑                              | 內容                                         |
+| --------------------------------- | -------------------------------------------- |
+| `backend`                         | FastAPI 後端                                 |
+| `frontend/web`                    | 網頁版 (SvelteKit)                           |
+| `frontend/desktop`                | 桌面版 (Tauri + Svelte)                      |
 | `frontend/desktop/src-tauri/core` | 音訊引擎、音樂來源與本機音樂庫，不依賴 Tauri |
-| `packages/ui` | 兩個前端共用的介面元件與主題 |
+| `packages/ui`                     | 兩個前端共用的介面元件與主題                 |
 
 網頁版的 Docker 映像要從專案根目錄建置：
 
