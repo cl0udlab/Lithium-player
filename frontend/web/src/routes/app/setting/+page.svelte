@@ -1,7 +1,7 @@
 <script lang="ts">
 	import SubsonicSettings from '$lib/components/SubsonicSettings.svelte'
 	import { Folder, File, FolderSearch, ChevronRight, HardDrive, ScanLine, FileSearch } from 'lucide-svelte'
-	import { APIUrl } from '$lib/api'
+	import { APIUrl, apiFetch } from '$lib/api'
 	import { Button, Dialog, Input, PageHeader, Spinner, Tabs, toast } from '@lithium/ui'
 
 	interface DirectoryContent {
@@ -25,9 +25,13 @@
 	async function fetchDirs(path: string) {
 		browsing = true
 		try {
-			const response = await fetch(`${APIUrl}/setting/dir?path=${encodeURIComponent(path)}`)
-			const result: DirectoryContent = await response.json()
-			if (result.error) {
+			const response = await apiFetch(`/setting/dir?path=${encodeURIComponent(path)}`)
+			const result = await response.json().catch(() => null)
+			if (!response.ok) {
+				toast.error('無法開啟目錄', result?.detail ?? `HTTP ${response.status}`)
+				return
+			}
+			if (result?.error) {
 				toast.error('無法開啟目錄', result.error)
 				return
 			}
