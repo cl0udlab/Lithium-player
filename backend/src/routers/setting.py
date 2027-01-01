@@ -4,6 +4,7 @@ from typing import Annotated, Optional
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlmodel import Session
+from auth.auth import is_admin
 from core.setting import Storage, StorageType, update_setting
 from typing import Dict, List
 
@@ -16,7 +17,7 @@ setting_router = APIRouter(prefix="/setting", tags=["setting"])
 SessionDep = Annotated[Session, Depends(get_db)]
 
 
-@setting_router.get("/dir")
+@setting_router.get("/dir", dependencies=[Depends(is_admin)])
 async def get_system_dir(path: str = "/") -> dict:
     try:
         items = os.listdir(path)
@@ -60,7 +61,7 @@ class SettingUpdate(BaseModel):
     tmd_api_key: Optional[str] = None
 
 
-@setting_router.post("/update")
+@setting_router.post("/update", dependencies=[Depends(is_admin)])
 async def update_system_setting(update: SettingUpdate) -> Dict:
     try:
         updates = {}
